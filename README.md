@@ -51,6 +51,17 @@ First launch on Windows triggers a firewall prompt: allow **Private networks**.
 
 **Important:** v1.2 is not compatible with older versions. Install v1.2 on every device.
 
+## Sending over Bluetooth (no WiFi)
+
+ShareLAN works over any IP network, including a **Bluetooth Personal Area Network (PAN)**. Nothing extra is installed; the app just needs the two devices to share a network.
+
+1. Pair the phone and laptop in Bluetooth settings.
+2. On the phone, turn on the hotspot and share it over Bluetooth ("Bluetooth tethering"; the menu name varies by phone).
+3. On Windows: Settings > Bluetooth & devices > Devices, select the phone, next to *Personal Area Network (PAN)* click **Join**, then **Connect**.
+4. Open ShareLAN on both. The address tagged **(Bluetooth)** under "Your IP" is that device's Bluetooth address. On the other device use **Add device by IP** and type it. (Auto-discovery may not see across Bluetooth, so the IP step is the reliable way.)
+
+Notes: Bluetooth is much slower than WiFi, so it suits small files. If the laptop can't be reached, allow ShareLAN through Windows Firewall for Public networks, or set the Bluetooth network profile to Private. In-app steps are under Settings > "Use Bluetooth instead of WiFi". iPhone is not covered by this route.
+
 ## Features (v1.1)
 
 - Accept / decline prompt before files are received, with "Always accept from this device"

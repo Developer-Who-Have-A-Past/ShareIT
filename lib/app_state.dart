@@ -97,6 +97,7 @@ class AppState extends ChangeNotifier {
   int _work = 0;
   ThemeMode themeMode = ThemeMode.system;
   List<String> localIps = [];
+  List<String> localIpLabels = []; // same addresses, tagged "(Bluetooth)" when relevant
 
   final List<TransferItem> transfers = [];
   final List<InboxItem> inbox = [];
@@ -164,12 +165,19 @@ class AppState extends ChangeNotifier {
         type: InternetAddressType.IPv4,
         includeLoopback: false,
       );
-      final ips = <String>[
-        for (final i in ifs)
-          for (final a in i.addresses) a.address,
-      ]..sort();
-      if (ips.join(',') != localIps.join(',')) {
-        localIps = ips;
+      final entries = <MapEntry<String, String>>[];
+      for (final i in ifs) {
+        final n = i.name.toLowerCase();
+        final bt = n.contains('bluetooth') || n.contains('bt-pan') || n.startsWith('bt');
+        for (final a in i.addresses) {
+          entries.add(MapEntry(a.address, bt ? '${a.address} (Bluetooth)' : a.address));
+        }
+      }
+      entries.sort((a, b) => a.key.compareTo(b.key));
+      final labels = entries.map((e) => e.value).toList();
+      if (labels.join(',') != localIpLabels.join(',')) {
+        localIps = entries.map((e) => e.key).toList();
+        localIpLabels = labels;
         notifyListeners();
       }
     } catch (_) {}

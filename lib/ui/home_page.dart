@@ -154,6 +154,33 @@ class _Body extends StatelessWidget {
     if (ip != null && ip.isNotEmpty) state.addManualPeer(ip);
   }
 
+  void _showBluetoothHelp(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Send over a Bluetooth network'),
+        content: const SingleChildScrollView(
+          child: Text(
+            '1. Pair the phone and the laptop in their Bluetooth settings (once).\n\n'
+            '2. On the phone, turn on the hotspot and set it to share over Bluetooth '
+            '("Bluetooth tethering"; the exact menu name varies by phone). Mobile data is not needed.\n\n'
+            '3. On Windows: Settings > Bluetooth & devices > Devices, select the phone, '
+            'and next to Personal Area Network (PAN) click Join, then Connect.\n\n'
+            '4. Open ShareLAN on both. The address marked (Bluetooth) under "Your IP" is '
+            "that device's Bluetooth address. On the other device tap Add device by IP "
+            '(top right), type it, and send as usual.\n\n'
+            'Bluetooth is much slower than WiFi, so it suits small files. If the laptop '
+            "can't be reached, allow ShareLAN through Windows Firewall for Public networks "
+            '(or set the Bluetooth network to Private).',
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close')),
+        ],
+      ),
+    );
+  }
+
   void _openSettings(BuildContext context) {
     showModalBottomSheet<void>(
       context: context,
@@ -209,6 +236,13 @@ class _Body extends StatelessWidget {
                       _snack(context, err ?? 'Saving to ${state.saveDir.path}');
                     },
                   ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.bluetooth),
+                  title: const Text('Use Bluetooth instead of WiFi'),
+                  subtitle: const Text('How to send over a Bluetooth network'),
+                  onTap: () => _showBluetoothHelp(context),
+                ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.verified_user_outlined),
@@ -303,8 +337,8 @@ class _Body extends StatelessWidget {
                                 ),
                           ),
                           const SizedBox(height: 4),
-                          if (state.localIps.isNotEmpty)
-                            Text('Your IP: ${state.localIps.join(", ")}',
+                          if (state.localIpLabels.isNotEmpty)
+                            Text('Your IP: ${state.localIpLabels.join(", ")}',
                                 style: Theme.of(context).textTheme.bodySmall),
                           Text(
                               Platform.isIOS
@@ -351,8 +385,8 @@ class _Body extends StatelessWidget {
                 padding: EdgeInsets.symmetric(vertical: 16),
                 child: Text(
                   'Searching… Open ShareLAN on your other device and connect '
-                  'both to the same WiFi. If nothing appears, add it by IP '
-                  '(top right).',
+                  'both to the same WiFi (or the same Bluetooth network, see '
+                  'Settings). If nothing appears, add it by IP (top right).',
                 ),
               ),
             for (final peer in peers)
